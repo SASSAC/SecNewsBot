@@ -1,0 +1,6 @@
+discord.py==2.7.1
+feedparser==6.0.14
+loguru==0.7.3
+Protego==0.7.0
+python-dotenv==1.2.2
+requests==2.34.2

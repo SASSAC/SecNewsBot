@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://news.example/">
+  <title>Sample Atom</title>
+  <id>urn:example:news</id>
+  <updated>2026-12-04T08:00:00Z</updated>
+  <entry>
+    <title>Atom article</title>
+    <id>urn:example:article</id>
+    <link rel="alternate" href="articles/atom"/>
+    <published>2026-12-04T16:00:00+09:00</published>
+    <updated>2026-12-04T08:00:00Z</updated>
+    <summary type="html">&lt;p&gt;An &lt;em&gt;Atom&lt;/em&gt; summary&lt;/p&gt;</summary>
+  </entry>
+</feed>

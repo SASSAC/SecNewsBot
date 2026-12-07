@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!requirements.txt
+!main.py
+!config.py
+!config.toml
+!bot/
+!bot/*.py
+!collectors/
+!collectors/*.py
+!database/
+!database/*.py
+!database/schema.sql
+!utils/
+!utils/*.py
+**/__pycache__/
+**/*.pyc

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Upcoming CTF events</title>
+    <link>https://ctftime.org/event/list/upcoming</link>
+    <description>테스트용 대회 목록</description>
+    <item>
+      <title>온라인 테스트 대회</title>
+      <link>https://ctftime.org/event/1234</link>
+      <guid>https://ctftime.org/event/1234</guid>
+      <ctftime_url>/event/1234</ctftime_url>
+      <ctf_id>777</ctf_id>
+      <start_date>20991211T120000</start_date>
+      <finish_date>20991213T120000</finish_date>
+      <format>1</format>
+      <format_text>Jeopardy</format_text>
+      <onsite>False</onsite>
+      <url>https://event.example/</url>
+    </item>
+    <item>
+      <title>정보 일부 미정</title>
+      <guid>https://ctftime.org/event/5678/</guid>
+      <start_date>2099-12-21T12:00:00+09:00</start_date>
+    </item>
+    <item><title>ID 누락</title><ctf_id>777</ctf_id></item>
+  </channel>
+</rss>

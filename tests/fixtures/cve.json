@@ -1,0 +1,23 @@
+{
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+    "cveId": "CVE-2099-0001",
+    "state": "PUBLISHED",
+    "datePublished": "2026-12-03T09:00:00.000Z",
+    "dateUpdated": "2026-12-03T15:30:00+02:00"
+  },
+  "containers": {
+    "cna": {
+      "title": "Fictional Widget issue",
+      "descriptions": [
+        {"lang": "ko", "value": "테스트용 설명"},
+        {"lang": "en", "value": "Sample description for a test record."}
+      ],
+      "affected": [{"vendor": "Example", "product": "Widget"}]
+    },
+    "adp": [
+      {"metrics": [{"cvssV3_1": {"baseScore": 7.2, "baseSeverity": "HIGH"}}]}
+    ]
+  }
+}

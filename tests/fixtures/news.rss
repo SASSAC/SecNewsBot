@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:feedburner="http://rssnamespace.org/feedburner/ext/1.0">
+  <channel>
+    <title>Sample news</title>
+    <link>https://news.example/</link>
+    <description>테스트용 피드</description>
+    <item>
+      <title>브라우저 업데이트</title>
+      <link>https://tracking.example/article</link>
+      <feedburner:origLink>https://news.example/article?edition=1</feedburner:origLink>
+      <pubDate>Fri, 04 Dec 2026 14:00:00 +0900</pubDate>
+      <description><![CDATA[<p>새로운 <strong>업데이트</strong> 안내</p><p>두 번째 문장.</p>]]></description>
+    </item>
+    <item><title>URL 누락</title></item>
+  </channel>
+</rss>

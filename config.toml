@@ -1,0 +1,62 @@
+[storage]
+database = "data/secnews.db"
+log_directory = "logs"
+log_level = "INFO"
+log_retention_days = 7
+
+[http]
+connect_timeout_seconds = 5
+read_timeout_seconds = 15
+retries = 3
+backoff_seconds = 2
+max_inline_wait_seconds = 30
+
+[delivery]
+retries = 4
+backoff_seconds = 15
+send_timeout_seconds = 45
+admin_cooldown_minutes = 60
+
+[news]
+interval_minutes = 30
+
+[[news.feeds]]
+id = "securityweek"
+name = "SecurityWeek"
+url = "https://www.securityweek.com/feed/"
+channel_env = "DISCORD_SECURITYWEEK_CHANNEL_ID"
+
+[[news.feeds]]
+id = "bleepingcomputer"
+name = "BleepingComputer"
+url = "https://www.bleepingcomputer.com/feed/"
+channel_env = "DISCORD_BLEEPINGCOMPUTER_CHANNEL_ID"
+# 게시자 약관에 따라 기본 알림에는 제목과 링크를 사용한다.
+summary_chars = 0
+
+[[news.feeds]]
+id = "thehackernews"
+name = "The Hacker News"
+url = "https://feeds.feedburner.com/TheHackersNews"
+channel_env = "DISCORD_THN_CHANNEL_ID"
+
+[[news.feeds]]
+id = "dailysecu"
+name = "데일리시큐"
+url = "https://www.dailysecu.com/rss/allArticle.xml"
+channel_env = "DISCORD_DAILYSECU_CHANNEL_ID"
+
+[[news.feeds]]
+id = "boannews"
+name = "보안뉴스"
+url = "https://www.boannews.com/rss/allArticle.xml"
+channel_env = "DISCORD_BOANNEWS_CHANNEL_ID"
+
+[cve]
+interval_minutes = 5
+max_deltas_per_poll = 32
+channel_env = "DISCORD_CVE_CHANNEL_ID"
+
+[ctf]
+interval_minutes = 60
+channel_env = "DISCORD_CTF_CHANNEL_ID"

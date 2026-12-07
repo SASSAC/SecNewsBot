@@ -1,0 +1,14 @@
+services:
+  secnews:
+    build: .
+    env_file: .env
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 180s
+    volumes:
+      - data:/app/data
+      - logs:/app/logs
+
+volumes:
+  data:
+  logs:
