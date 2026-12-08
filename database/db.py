@@ -20,6 +20,7 @@ from config import Source
 from utils.validators import utc_stamp
 
 SCHEMA = Path(__file__).with_name("schema.sql")
+INITIAL_COLLECTION_SKIP = "최초 수집"
 PAYLOAD_SQL = {
     "news": """SELECT n.*, s.name AS source_name FROM news AS n
                JOIN sources AS s ON s.id = n.source WHERE n.id = ?""",
@@ -160,9 +161,13 @@ class Database:
             for item in batch.items:
                 data_id, reason = self._store_item(conn, source, item, now)
                 if data_id is None:
+                    if isinstance(item, CtfEvent) and reason is None:
+                        queued += self._queue_initial_ctf(
+                            conn, item.event_id, source.channel_id, now
+                        )
                     continue
-                if not state.initialized:
-                    reason = "최초 수집"
+                if not state.initialized and source.kind != "ctf":
+                    reason = INITIAL_COLLECTION_SKIP
                 new += 1
                 skipped += int(reason is not None)
                 queued += int(reason is None)
@@ -196,6 +201,20 @@ class Database:
                 ),
             )
         return StoreResult(len(batch.items), new, queued, skipped)
+
+    @staticmethod
+    def _queue_initial_ctf(
+        conn: sqlite3.Connection, event_id: int, channel_id: int, now: str
+    ) -> int:
+        """첫 수집 때 생략했던 대회를 다시 확인하면 전송 대기열로 옮긴다."""
+        return conn.execute(
+            """UPDATE deliveries SET status = 'pending', next_attempt_at = ?,
+                   error = NULL
+               WHERE data_type = 'ctf' AND channel_id = ?
+                 AND status = 'skipped' AND error = ?
+                 AND data_id = (SELECT id FROM ctfs WHERE event_id = ?)""",
+            (now, str(channel_id), INITIAL_COLLECTION_SKIP, event_id),
+        ).rowcount
 
     @staticmethod
     def _store_item(conn, source, item, now) -> tuple[int | None, str | None]:

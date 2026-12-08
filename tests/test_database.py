@@ -165,8 +165,7 @@ class DatabaseTests(unittest.TestCase):
             [("pending",), ("skipped",), ("skipped",)],
         )
 
-    def test_ctf_dedup_update_and_finished_event(self):
-        store(self.db, CTF)
+    def test_first_ctf_collection_queues_upcoming_event_once(self):
         now = datetime.now(UTC)
         event = CtfEvent(
             1234,
@@ -185,7 +184,10 @@ class DatabaseTests(unittest.TestCase):
             start_at=utc_stamp(now - timedelta(days=2)),
             finish_at=utc_stamp(now - timedelta(days=1)),
         )
-        store(self.db, CTF, event, expired)
+        initial = store(self.db, CTF, event, expired)
+        self.assertEqual(
+            (initial.new, initial.queued, initial.skipped), (2, 1, 1)
+        )
         result = store(
             self.db, CTF, replace(event, title="Edited fixture event")
         )
@@ -199,6 +201,46 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(
             rows(self.db, "SELECT status FROM deliveries ORDER BY id"),
             [("pending",), ("skipped",)],
+        )
+
+    def test_initially_skipped_ctf_is_queued_once_if_still_in_feed(self):
+        now = datetime.now(UTC)
+        current = CtfEvent(
+            1234,
+            "Upcoming fixture",
+            None,
+            None,
+            utc_stamp(now + timedelta(days=1)),
+            utc_stamp(now + timedelta(days=2)),
+            None,
+            "https://ctftime.org/event/1234/",
+            utc_stamp(now),
+        )
+        previously_upcoming = replace(current, event_id=5678)
+        absent = replace(current, event_id=9100)
+        store(self.db, CTF, current, previously_upcoming, absent)
+        # 이전 버전이 최초 수집을 생략했을 때의 전송 기록을 재현한다.
+        rows(
+            self.db,
+            """UPDATE deliveries
+               SET status = 'skipped', next_attempt_at = NULL, error = ?""",
+            ("최초 수집",),
+        )
+        ended = replace(
+            previously_upcoming,
+            start_at=utc_stamp(now - timedelta(days=2)),
+            finish_at=utc_stamp(now - timedelta(days=1)),
+        )
+        self.assertEqual(store(self.db, CTF, current, ended).queued, 1)
+        delivery = self.db.claim_delivery(datetime.now(UTC), 2, 60)
+        self.assertEqual(delivery.payload["event_id"], current.event_id)
+        self.assertTrue(
+            self.db.finish_delivery(delivery, "sent", message_id="501")
+        )
+        self.assertEqual(store(self.db, CTF, current, ended).queued, 0)
+        self.assertEqual(
+            rows(self.db, "SELECT status FROM deliveries ORDER BY id"),
+            [("sent",), ("skipped",), ("skipped",)],
         )
 
     def test_delivery_lease_and_stale_completion_across_connections(self):

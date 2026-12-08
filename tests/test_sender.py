@@ -195,9 +195,8 @@ class SenderTests(unittest.IsolatedAsyncioTestCase):
             [("skipped",), ("skipped",)],
         )
 
-    async def test_routes_new_cve_and_ctf_to_their_own_channels(self):
+    async def test_routes_new_cve_and_first_ctf_to_their_own_channels(self):
         store(self.db, CVE)
-        store(self.db, CTF)
         now = datetime.now(UTC)
         event = CtfEvent(
             123,
