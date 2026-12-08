@@ -2,7 +2,7 @@
 
 import unittest
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -11,9 +11,20 @@ from discord.http import handle_message_parameters
 from bot.embeds import MENTIONS, NEUTRAL, make_embed
 from bot.sender import DiscordSender
 from collectors.models import CtfEvent, CveRecord
+from collectors.news import parse_news
 from config import DeliverySettings
 from database.db import Delivery
-from tests.support import CTF, CVE, NEWS, article, rows, setup_database, store
+from tests.support import (
+    CTF,
+    CVE,
+    FIXTURES,
+    NEWS,
+    article,
+    response,
+    rows,
+    setup_database,
+    store,
+)
 from utils.validators import utc_stamp
 
 
@@ -62,6 +73,24 @@ class SenderTests(unittest.IsolatedAsyncioTestCase):
             ),
             [("skipped", 0, None), ("sent", 1, "501")],
         )
+
+    async def test_news_embed_includes_correct_korean_publication_time(self):
+        korea = timezone(timedelta(hours=9))
+        source = replace(NEWS, publication_timezone=korea)
+        raw = (FIXTURES / "news.rss").read_bytes().replace(
+            b"Fri, 04 Dec 2026 14:00:00 +0900", b"2026-12-08 11:04:02"
+        )
+        (item,) = parse_news(response(source.url, raw), source)
+        store(self.db, source)
+        store(self.db, source, item)
+        sender = DiscordSender(self.client, self.db, DeliverySettings(), None)
+
+        self.assertTrue(await sender.send_next())
+        embed = self.channel.send.await_args.kwargs["embed"]
+        fields = {field.name: field.value for field in embed.fields}
+        published = datetime(2026, 12, 8, 11, 4, 2, tzinfo=korea)
+        timestamp = int(published.timestamp())
+        self.assertEqual(fields["발행 시각"], f"<t:{timestamp}:f>")
 
     async def test_failed_attempt_is_retried_with_same_nonce(self):
         store(self.db, NEWS)

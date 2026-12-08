@@ -5,7 +5,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 from collectors.models import Batch, CtfEvent, CveRecord
 from database.db import Database
@@ -44,6 +44,36 @@ class DatabaseTests(unittest.TestCase):
             [("skipped",), ("skipped",), ("pending",)],
         )
         self.assertEqual(rows(restarted, "SELECT COUNT(*) FROM news"), [(3,)])
+
+    def test_corrected_publication_time_updates_existing_news_only(self):
+        store(self.db, NEWS)
+        old = replace(article("existing"), published_at="2026-12-08T11:04:02Z")
+        store(self.db, NEWS, old)
+        delivery = self.db.claim_delivery(datetime.now(UTC), 2, 60)
+        self.assertTrue(
+            self.db.finish_delivery(delivery, "sent", message_id="501")
+        )
+
+        source = replace(
+            NEWS, publication_timezone=timezone(timedelta(hours=9))
+        )
+        corrected = replace(old, published_at="2026-12-08T02:04:02Z")
+        result = store(self.db, source, corrected)
+        self.assertEqual(
+            (result.new, result.duplicates, result.queued), (0, 1, 0)
+        )
+        self.assertEqual(
+            rows(
+                self.db,
+                "SELECT published_at FROM news WHERE link = ?",
+                (old.link,),
+            ),
+            [(corrected.published_at,)],
+        )
+        self.assertEqual(
+            rows(self.db, "SELECT status, message_id FROM deliveries"),
+            [("sent", "501")],
+        )
 
     def test_failed_baseline_and_atomic_rollback(self):
         state = self.db.start_attempt(NEWS)

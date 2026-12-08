@@ -10,7 +10,7 @@ from collectors.feeds import FeedEndpoint, feed_batch
 from collectors.models import Batch, CollectionError, NewsItem, SourceState
 from config import Source
 from utils.http import HttpClient, HttpResponse
-from utils.validators import text, utc_stamp, web_url
+from utils.validators import parse_time, text, utc_stamp, web_url
 
 
 class _ArticleText(HTMLParser):
@@ -83,7 +83,15 @@ def parse_news(response: HttpResponse, source: Source) -> list[NewsItem]:
             continue
 
         published = None
-        if stamp := entry.get("published_parsed"):
+        if source.publication_timezone is not None:
+            # 일부 피드는 현지 발행 시각에서 시간대 표기를 생략한다.
+            moment = parse_time(
+                entry.get("published"),
+                default_timezone=source.publication_timezone,
+            )
+            if moment is not None:
+                published = utc_stamp(moment)
+        if published is None and (stamp := entry.get("published_parsed")):
             try:
                 published = utc_stamp(datetime(*stamp[:6], tzinfo=UTC))
             except (ValueError, TypeError, OverflowError):

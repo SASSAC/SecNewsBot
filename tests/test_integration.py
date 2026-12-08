@@ -7,6 +7,7 @@ import signal
 import unittest
 from contextlib import redirect_stderr
 from dataclasses import replace
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -62,6 +63,16 @@ class ConfigTests(unittest.TestCase):
             source.kind: source.interval_seconds for source in settings.sources
         }
         self.assertEqual(intervals, {"news": 600, "cve": 300, "ctf": 3600})
+        configured_timezones = {
+            source.key: source.publication_timezone.utcoffset(None)
+            for source in settings.sources
+            if source.publication_timezone is not None
+        }
+        korean_offset = timedelta(hours=9)
+        self.assertEqual(
+            configured_timezones,
+            {"boannews": korean_offset, "dailysecu": korean_offset},
+        )
         self.assertEqual(len(settings.sources), 7)
         self.assertNotIn("test-discord-token", repr(settings))
         self.assertNotIn("test-github-token", repr(settings))

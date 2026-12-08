@@ -214,7 +214,22 @@ class Database:
                     item.collected_at,
                 ),
             )
-            return (result.lastrowid if result.rowcount else None), None
+            if result.rowcount:
+                return result.lastrowid, None
+            if source.publication_timezone is not None and item.published_at:
+                # 피드에 다시 나온 기사의 발행 시각을 현재 설정으로 갱신한다.
+                conn.execute(
+                    """UPDATE news SET published_at = ?
+                       WHERE link = ? AND source = ?
+                         AND published_at IS NOT ?""",
+                    (
+                        item.published_at,
+                        item.link,
+                        source.key,
+                        item.published_at,
+                    ),
+                )
+            return None, None
         if source.kind == "cve" and isinstance(item, CveRecord):
             return Database._store_cve(conn, item)
         if source.kind == "ctf" and isinstance(item, CtfEvent):

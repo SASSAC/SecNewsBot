@@ -2,6 +2,7 @@
 
 import unittest
 from dataclasses import replace
+from datetime import timedelta, timezone
 from unittest.mock import Mock
 
 from collectors.models import CollectionError, SourceState
@@ -32,6 +33,24 @@ class NewsTests(unittest.TestCase):
         self.assertEqual(item.link, "https://news.example/articles/atom")
         self.assertEqual(item.summary, "An Atom summary")
         self.assertEqual(item.published_at, "2026-12-04T07:00:00.000000Z")
+
+    def test_feed_timezone_applies_to_dates_with_no_offset(self):
+        source = replace(
+            NEWS, publication_timezone=timezone(timedelta(hours=9))
+        )
+        raw = (FIXTURES / "news.rss").read_bytes()
+        for pubdate, utc_time in (
+            (b"2026-12-08 11:04:02", "2026-12-08T02:04:02.000000Z"),
+            (b"2026-12-08T11:04:02+08:00", "2026-12-08T03:04:02.000000Z"),
+            (
+                b"Tue, 08 Dec 2026 11:04:02 +0800",
+                "2026-12-08T03:04:02.000000Z",
+            ),
+        ):
+            with self.subTest(pubdate=pubdate):
+                body = raw.replace(b"Fri, 04 Dec 2026 14:00:00 +0900", pubdate)
+                (item,) = parse_news(response(NEWS.url, body), source)
+                self.assertEqual(item.published_at, utc_time)
 
     def test_full_feed_extent_and_empty_feed(self):
         def feed(size):

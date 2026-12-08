@@ -1,6 +1,6 @@
 """외부 URL과 시간을 검증하고 공통 형식으로 변환한다."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from urllib.parse import urljoin, urlsplit
 
 
@@ -28,7 +28,9 @@ def web_url(value: object, *, base: str | None = None) -> str | None:
     return None
 
 
-def parse_time(value: object) -> datetime | None:
+def parse_time(
+    value: object, *, default_timezone: tzinfo = UTC
+) -> datetime | None:
     """ISO 8601 시각을 UTC로 변환하고 잘못된 값은 비워 둔다."""
     stamp = text(value)
     if not stamp:
@@ -36,7 +38,7 @@ def parse_time(value: object) -> datetime | None:
     try:
         moment = datetime.fromisoformat(stamp)
         if moment.tzinfo is None:
-            moment = moment.replace(tzinfo=UTC)
+            moment = moment.replace(tzinfo=default_timezone)
         return moment.astimezone(UTC)
     except (ValueError, OverflowError):
         return None

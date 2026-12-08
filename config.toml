@@ -45,12 +45,14 @@ id = "dailysecu"
 name = "데일리시큐"
 url = "https://www.dailysecu.com/rss/allArticle.xml"
 channel_env = "DISCORD_DAILYSECU_CHANNEL_ID"
+publication_utc_offset_minutes = 540
 
 [[news.feeds]]
 id = "boannews"
 name = "보안뉴스"
 url = "https://www.boannews.com/rss/allArticle.xml"
 channel_env = "DISCORD_BOANNEWS_CHANNEL_ID"
+publication_utc_offset_minutes = 540
 
 [cve]
 interval_minutes = 5

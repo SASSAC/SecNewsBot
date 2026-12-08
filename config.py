@@ -4,6 +4,7 @@ import os
 import re
 import tomllib
 from dataclasses import dataclass, field
+from datetime import timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -30,6 +31,7 @@ class Source:
     interval_seconds: int
     url: str | None = None
     summary_chars: int = 280
+    publication_timezone: timezone | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +152,12 @@ def _sources(data: dict, missing: list[str]) -> tuple[Source, ...]:
         channel_id = _channel(_required_text(feed, "channel_env"), missing)
         minutes = _integer(feed, "interval_minutes", interval)
         summary_chars = _integer(feed, "summary_chars", 280, 0, 1024)
+        publication_timezone = None
+        if "publication_utc_offset_minutes" in feed:
+            offset = _integer(
+                feed, "publication_utc_offset_minutes", 0, -1439, 1439
+            )
+            publication_timezone = timezone(timedelta(minutes=offset))
         if channel_id is not None:
             sources.append(
                 Source(
@@ -160,6 +168,7 @@ def _sources(data: dict, missing: list[str]) -> tuple[Source, ...]:
                     minutes * 60,
                     url,
                     summary_chars,
+                    publication_timezone,
                 )
             )
 
