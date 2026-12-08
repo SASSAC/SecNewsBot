@@ -6,8 +6,8 @@ SecNews Bot은 보안 뉴스, 공개 CVE, 개최 예정 CTF를 수집해 출처�
 
 | 출처 | 공식 수집 주소 또는 문서 | 기본 주기 |
 | --- | --- | --- |
-| SecurityWeek | [RSS](https://www.securityweek.com/feed/) | 10분 |
-| BleepingComputer | [RSS](https://www.bleepingcomputer.com/feed/) | 10분 |
+| SecurityWeek | [RSS](https://www.securityweek.com/feed/) | 5분 |
+| BleepingComputer | [RSS](https://www.bleepingcomputer.com/feed/) | 5분 |
 | The Hacker News | [공식 RSS](https://feeds.feedburner.com/TheHackersNews) | 10분 |
 | 데일리시큐 | [전체기사 RSS](https://www.dailysecu.com/rss/allArticle.xml) | 10분 |
 | 보안뉴스 | [전체기사 RSS](https://www.boannews.com/rss/allArticle.xml) | 10분 |

@@ -25,12 +25,14 @@ id = "securityweek"
 name = "SecurityWeek"
 url = "https://www.securityweek.com/feed/"
 channel_env = "DISCORD_SECURITYWEEK_CHANNEL_ID"
+interval_minutes = 5
 
 [[news.feeds]]
 id = "bleepingcomputer"
 name = "BleepingComputer"
 url = "https://www.bleepingcomputer.com/feed/"
 channel_env = "DISCORD_BLEEPINGCOMPUTER_CHANNEL_ID"
+interval_minutes = 5
 # 게시자 약관에 따라 기본 알림에는 제목과 링크를 사용한다.
 summary_chars = 0
 

@@ -60,9 +60,20 @@ class ConfigTests(unittest.TestCase):
         ):
             settings = load_settings()
         intervals = {
-            source.kind: source.interval_seconds for source in settings.sources
+            source.key: source.interval_seconds for source in settings.sources
         }
-        self.assertEqual(intervals, {"news": 600, "cve": 300, "ctf": 3600})
+        self.assertEqual(
+            intervals,
+            {
+                "securityweek": 300,
+                "bleepingcomputer": 300,
+                "thehackernews": 600,
+                "dailysecu": 600,
+                "boannews": 600,
+                "cve": 300,
+                "ctf": 3600,
+            },
+        )
         configured_timezones = {
             source.key: source.publication_timezone.utcoffset(None)
             for source in settings.sources
