@@ -61,7 +61,7 @@ class ConfigTests(unittest.TestCase):
         intervals = {
             source.kind: source.interval_seconds for source in settings.sources
         }
-        self.assertEqual(intervals, {"news": 1800, "cve": 300, "ctf": 3600})
+        self.assertEqual(intervals, {"news": 600, "cve": 300, "ctf": 3600})
         self.assertEqual(len(settings.sources), 7)
         self.assertNotIn("test-discord-token", repr(settings))
         self.assertNotIn("test-github-token", repr(settings))

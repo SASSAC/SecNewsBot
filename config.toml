@@ -18,7 +18,7 @@ send_timeout_seconds = 45
 admin_cooldown_minutes = 60
 
 [news]
-interval_minutes = 30
+interval_minutes = 10
 
 [[news.feeds]]
 id = "securityweek"

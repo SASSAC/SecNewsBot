@@ -131,7 +131,7 @@ def _sources(data: dict, missing: list[str]) -> tuple[Source, ...]:
         not isinstance(feed, dict) for feed in feeds
     ):
         raise ConfigError("뉴스 피드는 [[news.feeds]] 항목으로 지정하세요.")
-    interval = _integer(news, "interval_minutes", 30)
+    interval = _integer(news, "interval_minutes", 10)
     sources = []
     used_keys = {"cve", "ctf"}
     for feed in feeds:
